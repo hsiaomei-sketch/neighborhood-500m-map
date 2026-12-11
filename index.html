@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>我家附近 500 公尺｜生活與社交地圖</title>
+    <meta name="description" content="找出住家附近的生活資源，規劃一個認識鄰居的小行動。" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIINfQ4cW0WjU2UeWwQ4sP6yM1D5aIY5M4I=" crossorigin="" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="hero">
+      <p class="eyebrow">社區生活學習單</p>
+      <h1><span aria-hidden="true">🗺️</span> 我家附近 500 公尺</h1>
+      <p>找出生活資源，也找出一個能慢慢認識鄰居的地方。</p>
+    </header>
+
+    <main>
+      <section class="intro card" aria-labelledby="how-title">
+        <div>
+          <p class="step-kicker">先從這裡開始</p>
+          <h2 id="how-title">定位你的生活圈</h2>
+          <p>可以輸入住家附近的路口或地標，不必填寫完整住址。</p>
+        </div>
+        <div class="address-form">
+          <label for="address">附近地址、路口或地標</label>
+          <div class="input-row">
+            <input id="address" type="search" placeholder="例如：台北車站、和平東路 × 師大路" autocomplete="street-address" />
+            <button id="locate-btn" class="primary" type="button">顯示生活圈</button>
+          </div>
+          <p class="privacy-note">🔒 地址只會送至 OpenStreetMap 的地理編碼服務以查詢位置，不會儲存；下載繳交圖時會隱藏中心點與地址。</p>
+          <p id="status" class="status" role="status" aria-live="polite">請輸入地點後開始探索。</p>
+        </div>
+      </section>
+
+      <section class="map-section card" aria-labelledby="map-title">
+        <div class="section-title-row">
+          <div>
+            <p class="step-kicker">第 1 步</p>
+            <h2 id="map-title">圈出 500 公尺生活圈</h2>
+          </div>
+          <button id="locate-me-btn" class="secondary" type="button">使用目前位置</button>
+        </div>
+        <div class="legend" aria-label="地圖類別圖例">
+          <button class="legend-item active" data-category="food" type="button"><span>🛒</span>採買與用餐</button>
+          <button class="legend-item active" data-category="health" type="button"><span>💊</span>健康與照顧</button>
+          <button class="legend-item active" data-category="rest" type="button"><span>🌳</span>休憩與相遇</button>
+          <button class="legend-item active" data-category="community" type="button"><span>🏠</span>社區參與</button>
+          <button class="legend-item active" data-category="transport" type="button"><span>🚌</span>交通與服務</button>
+        </div>
+        <div id="map" aria-label="生活圈地圖"></div>
+        <div class="map-actions">
+          <button id="add-place-btn" class="secondary" type="button">＋ 手動新增熟悉地點</button>
+          <button id="route-note-btn" class="secondary" type="button">🦶 註記實際走法</button>
+          <button id="download-map-btn" class="secondary" type="button">下載匿名繳交圖</button>
+        </div>
+      </section>
+
+      <section class="place-card card" aria-labelledby="places-title">
+        <div class="section-title-row">
+          <div>
+            <p class="step-kicker">第 2 步</p>
+            <h2 id="places-title">選出三個有意義的地點</h2>
+          </div>
+          <p class="muted">點選地圖上的圖示，或在下方新增地點。</p>
+        </div>
+        <div id="place-list" class="place-list">
+          <p class="empty-state">還沒有地點。定位後會顯示附近資源，也可手動新增。</p>
+        </div>
+      </section>
+
+      <section class="field-mission card" aria-labelledby="mission-title">
+        <div class="mission-intro">
+          <p class="step-kicker">第 2 步・帶著手機去走走</p>
+          <h2 id="mission-title">到一個地方，完成真實觀察</h2>
+          <p>選好地點後出發。抵達才按下「我到了」；不需要開啟精確定位，也不會記錄你的行蹤。</p>
+          <label for="mission-place">今天要拜訪哪裡？</label>
+          <select id="mission-place"><option value="">請先選擇一個地點</option></select>
+          <button id="check-in-btn" class="primary mission-button" type="button">📍 我到了，開始觀察</button>
+          <p id="check-in-status" class="status" aria-live="polite"></p>
+        </div>
+        <div id="mission-board" class="mission-board" hidden>
+          <div class="mission-group"><h3>👀 我看見了什麼？</h3><div class="tap-options" data-field="seen"><button type="button" data-value="有人坐下聊天">💬 有人聊天</button><button type="button" data-value="有人排隊或購物">🛍️ 有人買東西</button><button type="button" data-value="有人運動或散步">🚶 有人活動</button><button type="button" data-value="有人在幫忙或服務">🙋 有人幫忙</button></div></div>
+          <div class="mission-group"><h3>🪑 這裡走起來如何？</h3><div class="tap-options" data-field="walkability"><button type="button" data-value="有地方坐">🪑 有座椅</button><button type="button" data-value="遮蔭或騎樓">☂️ 有遮蔭</button><button type="button" data-value="要穿越馬路">🚦 要過馬路</button><button type="button" data-value="不太好走">⚠️ 不太好走</button></div></div>
+          <div class="mission-group"><h3>😊 我在這裡的感覺</h3><div class="mood-options" data-field="mood"><button type="button" data-value="安心">😌 安心</button><button type="button" data-value="自在">🙂 自在</button><button type="button" data-value="好奇">🤔 好奇</button><button type="button" data-value="有點緊張">😳 緊張</button></div></div>
+          <div class="mission-group"><h3>👋 今天有沒有一個小互動？</h3><div class="tap-options single" data-field="interaction"><button type="button" data-value="我主動打招呼">我先打招呼</button><button type="button" data-value="有人回應我">有人回應我</button><button type="button" data-value="今天先觀察就好">今天先觀察</button></div></div>
+          <label for="field-discovery">用一句話記下最真實的發現 <span>（可用語音輸入）</span><textarea id="field-discovery" placeholder="例如：下午四點公園長椅有人下棋，我坐了一下，有人問我要不要一起看。"></textarea></label>
+          <button id="save-mission-btn" class="primary" type="button">完成這次小任務 ✓</button>
+        </div>
+      </section>
+
+      <section class="reflection-grid">
+        <article class="card prompt-card needs">
+          <span class="big-icon" aria-hidden="true">🧺</span>
+          <h2>日常需要</h2>
+          <p>選一處你真的走到過、能滿足生活需要的地方。</p>
+          <label for="need-place">我選的地點</label>
+          <select id="need-place"><option value="">請先新增或選取地點</option></select>
+          <label for="need-note">一句真實發現</label>
+          <textarea id="need-note" placeholder="例如：市場有常買的攤商，也有座椅可休息。"></textarea>
+        </article>
+
+        <article class="card prompt-card meet">
+          <span class="big-icon" aria-hidden="true">👋</span>
+          <h2>重複相遇</h2>
+          <p>選一處你真的看見人們反覆出現的地方。</p>
+          <label for="meet-place">我選的地點</label>
+          <select id="meet-place"><option value="">請先新增或選取地點</option></select>
+          <label for="meet-note">一句真實發現</label>
+          <textarea id="meet-note" placeholder="例如：傍晚公園散步的人固定，容易再見面。"></textarea>
+        </article>
+
+        <article class="card prompt-card help">
+          <span class="big-icon" aria-hidden="true">🤝</span>
+          <h2>參與或求助</h2>
+          <p>選一處你真的能開口問問題或參加活動的地方。</p>
+          <label for="help-place">我選的地點</label>
+          <select id="help-place"><option value="">請先新增或選取地點</option></select>
+          <label for="help-note">一句真實發現</label>
+          <textarea id="help-note" placeholder="例如：活動中心有課程，第一次可先問櫃檯。"></textarea>
+        </article>
+      </section>
+
+      <section class="visit-plan card" aria-labelledby="visit-title">
+        <div>
+          <p class="step-kicker">第 3 步</p>
+          <h2 id="visit-title">規劃一次可以實行的拜訪</h2>
+          <p>假如一位長者剛搬到這裡，他可以去哪裡認識第一位鄰居？</p>
+        </div>
+        <div class="plan-fields">
+          <label for="visit-place">我要去的地方<select id="visit-place"><option value="">請選擇地點</option></select></label>
+          <label for="visit-time">什麼時候去<input id="visit-time" type="text" placeholder="例如：每週六早上 9 點" /></label>
+          <label for="visit-person">可以和誰說話<input id="visit-person" type="text" placeholder="例如：攤商、散步的鄰居" /></label>
+          <label for="visit-opening">怎麼自然開口<textarea id="visit-opening" placeholder="例如：這把菜一個人吃，可以怎麼煮？"></textarea></label>
+          <label for="visit-return">下次再去的理由<textarea id="visit-return" placeholder="例如：下週再來買菜，聊聊上次煮的結果。"></textarea></label>
+        </div>
+      </section>
+
+      <section class="walk-check card" aria-labelledby="walk-title">
+        <span class="big-icon" aria-hidden="true">🚶</span>
+        <div>
+          <p class="step-kicker">必答題</p>
+          <h2 id="walk-title">地圖上很近，實際走得到嗎？</h2>
+          <p>請選一條熟悉的路，記下入口、過馬路、騎樓高低差或休息座椅。若缺少資源，也可以直接記下來。</p>
+          <textarea id="walk-note" placeholder="例如：公園直線距離 300 公尺，但入口在另一側；需過兩個路口，市場入口旁有座椅可休息。"></textarea>
+        </div>
+      </section>
+
+      <section class="submit-bar card">
+        <div>
+          <h2>完成了嗎？</h2>
+          <p>繳交前請確認：三筆地點觀察、一個小行動，以及一張不含住家位置的地圖。</p>
+        </div>
+        <button id="download-work-btn" class="primary" type="button">下載我的作業文字</button>
+      </section>
+    </main>
+
+    <dialog id="place-dialog">
+      <form method="dialog" id="place-form">
+        <div class="dialog-heading"><h2>新增一個熟悉地點</h2><button class="icon-button" value="cancel" aria-label="關閉">×</button></div>
+        <label for="place-name">地點名稱<input id="place-name" required placeholder="例如：阿美早餐店" /></label>
+        <label for="place-category">類別<select id="place-category"><option value="food">🛒 採買與用餐</option><option value="health">💊 健康與照顧</option><option value="rest">🌳 休憩與相遇</option><option value="community">🏠 社區參與</option><option value="transport">🚌 交通與服務</option></select></label>
+        <label for="place-note">我的觀察<textarea id="place-note" placeholder="它在哪裡？為什麼值得標記？"></textarea></label>
+        <menu><button value="cancel" class="secondary">取消</button><button id="save-place-btn" value="default" class="primary">新增地點</button></menu>
+      </form>
+    </dialog>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="app.js"></script>
+  </body>
+</html>
